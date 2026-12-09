@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17110b">
+<title>WORLD WAR — بازی جنگ جهانی | Strategy Game</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17110b;font-family:Tahoma,Arial,sans-serif}
+#screen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#17110b}
+#art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;user-select:none;-webkit-user-drag:none}
+.hit{position:absolute;display:block;border:0;background:transparent;padding:0;margin:0;cursor:pointer;touch-action:manipulation;border-radius:12px;outline:none}
+.hit:focus-visible{outline:2px solid #ffd36d;outline-offset:-3px}
+/* Original artwork coordinates, kept unchanged. */
+#settings{left:2.5%;top:1%;width:13.5%;height:7.8%}#trophy{right:2.8%;top:1%;width:13.5%;height:7.8%}
+#commander{left:5%;top:18.3%;width:69%;height:11.5%}
+#country{left:5.5%;top:64%;width:43%;height:9.2%}#management{right:5.5%;top:64%;width:43%;height:9.2%}
+#creator{left:5.5%;top:74.7%;width:43%;height:9.2%}#rules{right:5.5%;top:74.7%;width:43%;height:9.2%}
+#date{left:22%;top:86%;width:56%;height:8.3%}
+.overlay{position:absolute;inset:0;display:none;z-index:10;background:rgba(8,6,4,.72);backdrop-filter:blur(3px)}.overlay.show{display:flex}
+#countryPanel{inset:38.5% 0 auto;height:16.5%;background:linear-gradient(180deg,rgba(17,12,7,.94),rgba(40,25,11,.96));border-top:2px solid #d5a34b;border-bottom:2px solid #d5a34b;display:none;flex-direction:column;justify-content:center;padding:7px 0 9px;box-shadow:0 6px 22px #000b}
+#countryPanel.show{display:flex}
+.panelHead{display:flex;justify-content:space-between;align-items:center;padding:0 12px 6px;color:#ffe0a0;font-weight:800;font-size:clamp(11px,3.2vw,15px)}
+.panelHead small{font-size:.82em;color:#e8c98c;direction:ltr}
+#countryRail{display:flex;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;padding:0 12px 5px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;direction:rtl}
+#countryRail::-webkit-scrollbar{display:none}
+.countryCard{flex:0 0 112px;min-width:112px;height:76px;border:1px solid #c99742;border-radius:10px;background:linear-gradient(145deg,#4a3218,#17100a);color:#fff1cf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 0 0 2px #6c4a20,0 2px 6px #0009;scroll-snap-align:center;cursor:pointer;padding:4px}
+.countryCard:active{transform:scale(.97);background:linear-gradient(145deg,#795326,#2c1b0c)}.countryCard .flag{font-size:25px;line-height:1}.countryCard .fa{font-size:12px;font-weight:800}.countryCard .en{font-size:10px;letter-spacing:.3px;direction:ltr;color:#e6c58d}
+#modal{align-items:center;justify-content:center;padding:22px;z-index:20}
+.modalBox{width:min(90vw,390px);max-height:88%;overflow:auto;border:3px solid #d6a64e;border-radius:18px;background:linear-gradient(150deg,#49331b,#17100a 70%);box-shadow:0 12px 45px #000e,inset 0 0 0 2px #765020;padding:22px 18px;color:#fff0ce;text-align:center}
+.modalBox h2{margin:0 0 6px;font-size:clamp(19px,5vw,25px);color:#ffdc91}.modalBox .sub{font-size:12px;color:#d7bd8e;direction:ltr;margin-bottom:12px}
+.selectedFlag{font-size:42px;margin:6px}.selectedNames{font-size:18px;font-weight:900;line-height:1.7}.selectedNames .en{display:block;font-size:13px;color:#e5c38b;direction:ltr}
+.notice{font-size:13px;line-height:1.8;margin:10px 0;color:#ffe4ad}
+#commanderName{width:100%;height:48px;border-radius:10px;border:2px solid #bd8a39;background:#100b07;color:#fff3d8;text-align:center;font-size:17px;padding:8px;outline:none}
+#commanderName::placeholder{color:#bda77f}#enterBtn,#continueBtn{width:100%;margin-top:12px;min-height:47px;border:2px solid #e3b65d;border-radius:11px;background:linear-gradient(#9b6b2e,#543411);color:#fff4d8;font-weight:900;font-size:16px;cursor:pointer}
+#enterBtn:disabled{opacity:.45;cursor:not-allowed}
+#successOverlay{align-items:center;justify-content:center;padding:22px;z-index:30}.successBox{width:min(90vw,380px);padding:25px 18px;border:3px solid #d6a64e;border-radius:18px;background:linear-gradient(150deg,#49331b,#17100a);color:#ffedc8;text-align:center;box-shadow:0 12px 45px #000e}.successBox h2{color:#ffe09a;margin:0 0 10px}.successBox p{line-height:1.9}
+#gamePlaceholder{display:none;position:absolute;inset:0;z-index:40;background:radial-gradient(ellipse at center,#59401f,#120d08 75%);color:#ffe3a8;align-items:center;justify-content:center;text-align:center;padding:25px}#gamePlaceholder.show{display:flex}.gameCard{border:2px solid #c99742;border-radius:16px;padding:25px;background:#1c130bdc;max-width:340px}.gameCard h2{margin-top:0}.gameCard p{line-height:1.9}
+
+/* COMMAND ROOM */
+#commandRoom{box-sizing:border-box;scroll-behavior:auto;overscroll-behavior:contain;display:none;position:absolute;inset:0;z-index:40;overflow-y:auto;overflow-x:hidden;background:radial-gradient(ellipse at top,#46351f 0%,#17130e 48%,#0b0b09 100%);color:#f3dfb8;padding:calc(10px + env(safe-area-inset-top)) 11px calc(18px + env(safe-area-inset-bottom));font-family:Tahoma,Arial,sans-serif}
+#commandRoom.show{display:block}
+.cr-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #8e6a36;padding:5px 3px 12px}
+.cr-brand{display:flex;align-items:center;gap:9px}.cr-brand>span{font-size:32px;color:#e4b85e}.cr-brand b{display:block;font-size:19px;letter-spacing:1.5px;color:#f8d895}.cr-brand small,.cr-date small{display:block;font-size:9px;color:#c5a875;margin-top:4px}
+.cr-date{text-align:center;border:1px solid #98713c;border-radius:8px;padding:6px 12px;font-size:12px;color:#ffe0a0;background:#21190f}
+.cr-topnav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.cr-topnav button,.cr-actions button,.cr-footer button{border:1px solid #886431;border-radius:9px;background:linear-gradient(145deg,#49351e,#20170e);color:#ffe5b1;min-width:0;cursor:pointer}
+.cr-topnav button{padding:9px 2px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cr-topnav button span,.cr-actions button span{font-size:11px;font-weight:bold}.cr-topnav button small,.cr-actions button small{font-size:8px;color:#c7a978;direction:ltr}
+.cr-profile{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #806039;border-radius:10px;background:#1e180fe8;margin-bottom:10px}
+.cr-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b58a45,#4c3216);font-size:25px;color:#fff0c8;border:2px solid #d5ad64}
+.cr-profile-info{flex:1;min-width:0}.cr-profile-info small,.cr-profile-info b,.cr-profile-info span{display:block}.cr-profile-info small{font-size:9px;color:#c4a16c}.cr-profile-info b{font-size:14px;margin:4px 0;color:#ffe4ad}.cr-profile-info span{font-size:11px;color:#d0b98f}
+.cr-status{font-size:9px;color:#b9d39b;white-space:nowrap}.cr-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#83bd61;margin-left:3px}
+.cr-map-card,.cr-info,.cr-actions{border:1px solid #806039;border-radius:10px;background:#17130feF;padding:9px;margin-bottom:10px}
+.cr-section-title{display:flex;align-items:center;justify-content:space-between;gap:5px;border-bottom:1px solid #624b2b;padding:2px 1px 8px;margin-bottom:8px;font-size:12px;font-weight:bold;color:#f4d69a}
+.cr-section-title small{font-size:8px;color:#b99a69;direction:ltr}
+.cr-map-wrap{position:relative;background:#090d0d;border:1px solid #806039;border-radius:7px;overflow:hidden}
+.cr-map-wrap img{display:block;width:100%;height:auto;max-height:270px;object-fit:contain}
+.cr-map-label{position:absolute;bottom:5px;left:6px;font-size:8px;letter-spacing:1px;color:#f3d9a5;background:#090d0dcc;padding:4px;border-radius:4px;direction:ltr}
+.cr-map-legend{display:flex;justify-content:space-around;gap:4px;padding-top:8px;font-size:8px;color:#c6ad82}
+.cr-columns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cr-info,.cr-actions{margin-bottom:10px;padding:8px}
+.cr-news,.cr-resource{background:#251d13;border:1px solid #594326;border-radius:7px;padding:9px;margin-bottom:8px}
+.cr-news b,.cr-resource b{font-size:11px;color:#f4d69a}.cr-news p{font-size:10px;line-height:1.8;color:#d5c09b}.cr-news small{font-size:8px;color:#b89a6a;direction:ltr}
+.cr-resource>div{display:flex;justify-content:space-between;gap:3px;font-size:9px;color:#d4bd94;padding-top:9px}.cr-resource strong{color:#e6c47f}
+.cr-actions{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:6px}
+.cr-actions .cr-section-title{grid-column:1/-1}
+.cr-actions button{min-height:62px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:19px}
+.cr-footer{display:flex;align-items:center;gap:7px;padding:10px;border-top:1px solid #806039;background:#17130f;border-radius:9px;margin-top:2px}
+.cr-footer>div{flex:1;min-width:0}.cr-footer>div b{font-size:20px;color:#e0b45d;vertical-align:middle}.cr-footer>div span{font-size:10px;margin-right:5px}.cr-footer>div small{display:block;font-size:8px;color:#b99a69;margin-top:4px;direction:ltr}
+.cr-footer button{font-size:10px;padding:8px 6px;line-height:1.6}
+@media(min-width:700px){#commandRoom{padding-left:5vw;padding-right:5vw}.cr-columns{grid-template-columns:1fr 1fr}.cr-map-wrap img{max-height:390px}.cr-topnav button{padding:13px}}
+
+
+/* PAGE NAVIGATION */
+.cr-brand-open{
+ border:0;background:transparent;color:inherit;padding:0;text-align:right;
+ cursor:pointer;font-family:inherit;min-width:0;
+}
+.cr-brand-open:active{opacity:.75}
+.page-close{
+ flex:0 0 39px;width:39px;height:39px;border:1px solid #d0a04e;
+ border-radius:50%;background:linear-gradient(145deg,#60431f,#21160c);
+ color:#ffe3a7;font-size:30px;line-height:30px;display:grid;place-items:center;
+ cursor:pointer;box-shadow:0 2px 9px #0008;
+}
+.page-close:active{transform:scale(.94)}
+.cr-header{gap:8px}
+.cr-header .cr-date{margin-right:auto}
+.country-close{position:absolute;top:7px;left:9px;z-index:3}
+#countryPanel{padding-top:43px}
+
+/* THIRD PAGE */
+#worldPage{
+ display:none;position:absolute;inset:0;z-index:45;overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior:contain;scroll-behavior:auto;
+ background:radial-gradient(ellipse at top,#46351f 0%,#19130d 48%,#090807 100%);
+ color:#f3dfb8;
+ padding:calc(10px + env(safe-area-inset-top)) 12px calc(22px + env(safe-area-inset-bottom));
+ font-family:Tahoma,Arial,sans-serif;
+}
+#worldPage.show{display:block}
+.wp-header{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding:7px 3px 13px;border-bottom:1px solid #8e6a36;
+}
+.wp-title{min-width:0}
+.wp-title b{display:block;color:#f8d895;font-size:clamp(20px,6vw,27px);letter-spacing:1.5px}
+.wp-title small{display:block;color:#c5a875;font-size:9px;margin-top:5px}
+.wp-intro,.wp-section{
+ border:1px solid #806039;border-radius:12px;background:#17130feF;
+ padding:12px;margin-top:11px;
+}
+.wp-intro{text-align:center;background:linear-gradient(145deg,#382719,#1c150e)}
+.wp-intro b{display:block;color:#ffdfa0;font-size:16px}
+.wp-intro>small{display:block;color:#c7a978;font-size:9px;margin-top:5px;direction:ltr}
+.wp-intro p{font-size:11px;line-height:2;color:#d9c49f;margin:10px 0 0}
+.wp-heading{
+ display:flex;justify-content:space-between;align-items:center;gap:6px;
+ border-bottom:1px solid #624b2b;padding:1px 1px 9px;margin-bottom:10px;
+ color:#f4d69a;font-weight:bold;font-size:13px;
+}
+.wp-heading small{font-size:8px;color:#b99a69;direction:ltr;text-align:left}
+.wp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wp-grid button{
+ min-width:0;min-height:91px;padding:10px 4px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+ border:1px solid #96703b;border-radius:11px;
+ background:linear-gradient(145deg,#49351e,#20170e);color:#ffe5b1;
+ font-family:inherit;cursor:pointer;
+}
+.wp-grid button:active{transform:scale(.98);background:linear-gradient(145deg,#765126,#30200f)}
+.wp-grid button span{font-size:24px}
+.wp-grid button b{font-size:12px;text-align:center}
+.wp-grid button small{font-size:8px;color:#c7a978;direction:ltr;text-align:center}
+.wp-map{overflow:hidden;border:1px solid #806039;border-radius:9px;background:#080d0e}
+.wp-map img{display:block;width:100%;height:auto;object-fit:contain}
+.wp-country-info{
+ margin-top:9px;padding:11px;border:1px solid #594326;border-radius:8px;background:#251d13;
+}
+.wp-country-info b{font-size:12px;color:#f4d69a}
+.wp-country-info p{font-size:10px;line-height:1.9;color:#d5c09b}
+.wp-status{font-size:9px;line-height:1.8;color:#b9d39b}
+.wp-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#83bd61;margin-left:4px}
+.wp-chat-messages{
+ min-height:115px;max-height:230px;overflow-y:auto;padding:9px;
+ border:1px solid #594326;border-radius:8px;background:#100e0b;
+}
+.wp-system-message{
+ color:#c7a978;font-size:10px;line-height:1.9;text-align:center;padding:8px;
+}
+.wp-chat-message{
+ width:fit-content;max-width:90%;margin:5px 0 5px auto;
+ padding:8px 10px;border-radius:9px;background:#49351e;
+ color:#fff0ce;font-size:11px;line-height:1.8;overflow-wrap:anywhere;
+}
+.wp-chat-compose{display:flex;gap:7px;margin-top:9px}
+.wp-chat-compose input{
+ flex:1;min-width:0;height:43px;border:1px solid #96703b;border-radius:8px;
+ background:#100b07;color:#fff0ce;padding:8px;font-family:inherit;font-size:12px;
+}
+.wp-chat-compose button{
+ min-width:65px;border:1px solid #d3a451;border-radius:8px;
+ background:linear-gradient(#9b6b2e,#543411);color:#fff4d8;
+ font-family:inherit;font-weight:bold;
+}
+.wp-chat-note{display:block;color:#b99a69;font-size:9px;line-height:1.8;margin-top:8px}
+.wp-footer{text-align:center;padding:18px 5px 5px;color:#d7b778}
+.wp-footer span{display:block;font-size:12px;letter-spacing:2px}
+.wp-footer small{display:block;font-size:8px;margin-top:5px;direction:ltr}
+@media(min-width:700px){
+ #worldPage{padding-left:6vw;padding-right:6vw}
+ .wp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .wp-grid button{min-height:110px}
+}
+
+#toast{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,18px);opacity:0;pointer-events:none;background:rgba(25,17,9,.97);color:#ffe0a0;border:1px solid #c99742;border-radius:14px;padding:12px 22px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 5px 24px #000b;transition:opacity .18s,transform .18s;z-index:50}#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* SOLDIER + OFFICIAL STATEMENT FEATURE */
+.wp-statement-feature{
+ direction:ltr;
+ display:flex;
+ align-items:center;
+ position:relative;
+ min-height:184px;
+ margin:13px 0 15px;
+ padding:5px 0;
+ overflow:hidden;
+ border:1px solid #806039;
+ border-radius:14px;
+ background:
+  radial-gradient(ellipse at 18% 50%,#60431f 0%,transparent 55%),
+  linear-gradient(115deg,#24190f,#100d09 72%);
+ box-shadow:0 8px 24px #0008,inset 0 0 18px #9b71301a;
+}
+.wp-statement-soldier{
+ display:block;
+ flex:0 0 56%;
+ width:56%;
+ height:178px;
+ object-fit:contain;
+ object-position:center bottom;
+ position:relative;
+ z-index:2;
+ margin-right:-10%;
+ filter:drop-shadow(0 5px 8px #000b);
+}
+.wp-statement-card{
+ direction:rtl;
+ text-align:right;
+ position:relative;
+ z-index:1;
+ flex:1;
+ min-width:0;
+ margin:10px 9px 10px 0;
+ padding:13px 12px;
+ border:1px solid #b18a4d;
+ border-radius:11px;
+ background:linear-gradient(145deg,#49351fef,#1b140ef5);
+ box-shadow:0 5px 16px #0008;
+}
+.wp-statement-top{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:4px;
+ padding-bottom:7px;
+ margin-bottom:9px;
+ border-bottom:1px solid #806039;
+}
+.wp-statement-top span{font-size:21px}
+.wp-statement-top small{
+ color:#d5b477;
+ font-size:7px;
+ direction:ltr;
+}
+.wp-statement-card>b{
+ display:block;
+ color:#ffe0a2;
+ font-size:13px;
+ line-height:1.8;
+}
+.wp-statement-card>strong{
+ display:block;
+ color:#c6a16a;
+ font-size:8px;
+ direction:ltr;
+ text-align:right;
+ margin-top:2px;
+}
+.wp-statement-card>p{
+ color:#e0cfad;
+ font-size:9px;
+ line-height:1.9;
+ margin:8px 0;
+}
+.wp-statement-card>button{
+ width:100%;
+ min-height:38px;
+ border:1px solid #d5aa62;
+ border-radius:7px;
+ background:linear-gradient(145deg,#98703b,#563719);
+ color:#fff0ce;
+ font-family:inherit;
+ font-size:10px;
+ font-weight:bold;
+ padding:6px 4px;
+}
+.wp-statement-card>button small{
+ display:block;
+ font-size:7px;
+ direction:ltr;
+ margin-top:3px;
+ color:#f0d7a9;
+}
+.wp-statement-card>button:active{
+ transform:scale(.97);
+ background:#a77b40;
+}
+@media(max-width:370px){
+ .wp-statement-feature{min-height:165px}
+ .wp-statement-soldier{height:160px;flex-basis:54%;width:54%}
+ .wp-statement-card{padding:9px 8px}
+ .wp-statement-card>b{font-size:11px}
+ .wp-statement-card>p{font-size:8px}
+}
+
+
+/* REAL LOCAL STATEMENT COMPOSER */
+#statementComposer{
+ display:none;position:fixed;inset:0;z-index:9999;
+ align-items:center;justify-content:center;padding:18px;
+ background:#000c;direction:rtl;font-family:Tahoma,Arial,sans-serif;
+}
+#statementComposer.show{display:flex}
+#statementComposer .sc-box{
+ width:100%;max-width:480px;padding:17px;
+ border:1px solid #b18a4d;border-radius:14px;
+ background:linear-gradient(145deg,#382719,#100c08);
+ color:#f8e3bb;box-shadow:0 12px 40px #000b;
+}
+#statementComposer h3{margin:0 0 5px;color:#ffdfa0;font-size:17px}
+#statementComposer .sc-en{font-size:9px;color:#c5a875;direction:ltr;text-align:right}
+#statementComposer textarea{
+ display:block;width:100%;height:145px;box-sizing:border-box;
+ resize:vertical;margin:14px 0 10px;padding:12px;
+ border:1px solid #98703d;border-radius:9px;
+ background:#100d09;color:#fff0ce;font:13px/2 Tahoma;
+}
+#statementComposer .sc-actions{display:flex;gap:8px}
+#statementComposer button{
+ flex:1;min-height:43px;border:1px solid #bd9555;border-radius:8px;
+ background:linear-gradient(#98703b,#563719);color:#fff0ce;
+ font-family:inherit;font-weight:bold;
+}
+#statementComposer button.sc-cancel{background:#282018;border-color:#665039}
+#wpStatementFeed{margin-top:12px}
+.wp-published-statement{
+ margin-top:8px;padding:10px;border:1px solid #806039;
+ border-radius:8px;background:#17120d;
+}
+.wp-published-statement b{display:block;color:#ffdfa0;font-size:11px}
+.wp-published-statement p{margin:6px 0;color:#f0dfc2;font-size:11px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.wp-published-statement small{color:#b99a69;font-size:8px}
+
+
+
+/* FIXED STATEMENTS INBOX */
+#statementInbox,#alliancePanel{
+ display:none;position:fixed;inset:0;z-index:10000;
+ align-items:center;justify-content:center;padding:12px;
+ box-sizing:border-box;background:#000d;
+ direction:rtl;font-family:Tahoma,Arial,sans-serif;
+}
+#statementInbox.show,#alliancePanel.show{display:flex}
+#statementInbox .si-panel,#alliancePanel .al-panel{
+ width:100%;max-width:520px;max-height:82dvh;min-height:0;
+ display:flex;flex-direction:column;overflow:hidden;
+ border:1px solid #a9824c;border-radius:14px;
+ background:linear-gradient(145deg,#302317,#100d09);
+ color:#f6e5c7;box-shadow:0 12px 40px #000c;
+}
+.si-head,.al-head{
+ flex:none;display:flex;align-items:center;justify-content:space-between;
+ padding:13px;border-bottom:1px solid #73532f;
+}
+.si-head b,.al-head b{display:block;color:#ffdfa0;font-size:15px}
+.si-head small,.al-head small{display:block;color:#bda174;font-size:8px;direction:ltr;text-align:right;margin-top:4px}
+.si-head button,.al-head button{
+ width:34px;height:34px;border:1px solid #8a6740;border-radius:8px;
+ color:#fff;background:#38291b;font-size:17px;
+}
+.si-toolbar{
+ flex:none;display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:10px;border-bottom:1px solid #59432c;
+}
+.si-toolbar span{font-size:9px;color:#c9b18b}
+.si-toolbar button,.al-create button,.al-actions button,.al-request button{
+ border:1px solid #c39a5d;border-radius:7px;padding:9px;
+ color:#fff0d0;background:linear-gradient(145deg,#8b6636,#4a3019);
+ font-family:inherit;font-weight:bold;font-size:10px;
+}
+.si-list{
+ flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;
+ padding:10px;box-sizing:border-box;
+}
+.si-empty,.al-empty{
+ text-align:center;padding:18px 8px;color:#c8b18b;font-size:11px;line-height:2;
+}
+#statementInbox .wp-published-statement{margin:0 0 9px;padding:11px}
+.si-country{font-size:12px;font-weight:bold;color:#ffdfa0;line-height:1.9}
+.si-commander{font-size:10px;color:#c7a777;margin-top:3px}
+#statementInbox .wp-published-statement p{font-size:12px;line-height:2.1;margin:9px 0}
+#statementInbox .wp-published-statement small{font-size:9px}
+#statementComposer{z-index:10002}
+#wpStatementFeed{display:none!important}
+
+/* ALLIANCE PANEL */
+#alliancePanel .al-panel{max-height:88dvh}
+.al-create{flex:none;padding:12px;border-bottom:1px solid #59432c}
+.al-create h3,.al-section h3{margin:0 0 9px;color:#ffdfa0;font-size:12px}
+.al-create input,.al-create textarea{
+ display:block;width:100%;box-sizing:border-box;margin:7px 0;padding:10px;
+ border:1px solid #80603b;border-radius:8px;background:#120e09;
+ color:#fff0d0;font:12px Tahoma,Arial,sans-serif;
+}
+.al-create textarea{height:65px;resize:vertical}
+.al-create button{width:100%}
+#alCreateStatus{font-size:9px;color:#cbb58e;margin-top:7px;line-height:1.8}
+.al-section{padding:10px;min-height:0}
+.al-section:first-of-type{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.al-section:last-of-type{flex:none;max-height:110px;overflow-y:auto;border-top:1px solid #59432c}
+.al-card{padding:11px;margin:8px 0;border:1px solid #755632;border-radius:9px;background:#1a140e}
+.al-card h4{margin:0;color:#ffdfa0;font-size:13px}
+.al-card p{font-size:10px;line-height:1.9;color:#e0cfad;overflow-wrap:anywhere}
+.al-meta{font-size:9px;color:#b99a69}
+.al-actions{margin-top:9px}
+.al-tag{display:inline-block;color:#e7c68e;font-size:10px}
+.al-muted{font-size:10px;color:#b9a17c}
+.al-requests{margin-top:10px;padding-top:8px;border-top:1px solid #5d452b}
+.al-requests>b{font-size:10px;color:#ffdfa0}
+.al-request{display:flex;align-items:center;gap:6px;margin-top:7px}
+.al-request span{flex:1;font-size:10px}
+.al-request button{padding:6px 9px}
+.al-request button.al-reject{background:#54251f;border-color:#98564b}
+
+</style>
+</head>
+<body>
+<main id="screen" aria-label="بازی جنگ جهانی World War">
+<img id="art" src="assets/home-screen.webp" alt="صفحه اصلی بازی جنگ جهانی" draggable="false">
+<button class="hit" id="settings" aria-label="تنظیمات Settings" title="تنظیمات | Settings"></button><button class="hit" id="trophy" aria-label="افتخارات Achievements" title="افتخارات | Achievements"></button>
+<button class="hit" id="commander" aria-label="فرمانده Commander" title="فرمانده | Commander"></button>
+<button class="hit" id="country" aria-label="کشورگیری Country Selection" title="کشورگیری | Country Selection"></button><button class="hit" id="management" aria-label="مدیریت Management" title="مدیریت | Management"></button>
+<button class="hit" id="creator" aria-label="سازنده Developer" title="سازنده | Developer"></button><button class="hit" id="rules" aria-label="قوانین Rules" title="قوانین | Rules"></button><button class="hit" id="date" aria-label="تغییر تاریخ Change Date" title="تغییر تاریخ | Change Date"></button>
+<section id="countryPanel" class="overlay" aria-label="انتخاب کشور Country Selection">
+ <button type="button" class="page-close country-close" id="closeCountryPanel" aria-label="بستن">×</button>
+ <div class="panelHead"><span>انتخاب کشور | انتخاب فرماندهی</span><small>SELECT COUNTRY · 70</small></div>
+ <div id="countryRail"></div>
+</section>
+<section id="modal" class="overlay" aria-modal="true" role="dialog">
+ <div class="modalBox">
+  <h2>فرمانده کشور شدید!</h2><div class="sub">YOU ARE NOW THE COMMANDER</div>
+  <div class="selectedFlag" id="chosenFlag">🇮🇷</div>
+  <div class="selectedNames"><span id="chosenFa">ایران</span><span class="en" id="chosenEn">IRAN</span></div>
+  <p class="notice">برای ورود به بازی، نام فرمانده را وارد کنید.<br><span dir="ltr">Enter your commander name to continue.</span></p>
+  <input id="commanderName" type="text" maxlength="24" autocomplete="name" placeholder="نام فرمانده | Commander Name">
+  <button id="enterBtn" disabled>ثبت نام و ورود | REGISTER & ENTER</button>
+ </div>
+</section>
+<section id="successOverlay" class="overlay" aria-modal="true" role="dialog">
+ <div class="successBox"><h2>ورود شما با موفقیت ثبت شد!</h2><div dir="ltr">YOUR ENTRY WAS SUCCESSFULLY REGISTERED!</div><p id="successDetails"></p><button id="continueBtn">ورود به بازی | ENTER GAME</button></div>
+</section>
+
+<section id="commandRoom">
+ <header class="cr-header">
+  <button type="button" class="cr-brand cr-brand-open" id="openWorldPage"><span>⚔</span><div><b>WORLD WAR</b><small>اتاق فرماندهی | COMMAND CENTER</small></div></button>
+  <div class="cr-date">سال ۲۰۲۶<br><small>WORLD TIME</small></div><button type="button" class="page-close" id="closeCommandRoom" aria-label="بازگشت به صفحه اصلی">×</button>
+ </header>
+
+ <nav class="cr-topnav">
+  <button data-action="بیانیه‌ها | STATEMENTS">📜<span>بیانیه‌ها</span><small>STATEMENTS</small></button>
+  <button data-action="اتحادها | ALLIANCES">🤝<span>اتحادها</span><small>ALLIANCES</small></button>
+  <button data-action="تجارت | TRADE">⚖️<span>تجارت</span><small>TRADE</small></button>
+  <button data-action="سازمان جهانی | WORLD ORGANIZATION">🌐<span>سازمان جهانی</span><small>WORLD ORG.</small></button>
+ </nav>
+
+ <section class="cr-profile">
+  <div class="cr-avatar">♛</div>
+  <div class="cr-profile-info">
+   <small>فرمانده کل | SUPREME COMMANDER</small>
+   <b id="roomCommander">فرمانده</b>
+   <span id="roomCountry">کشور</span>
+  </div>
+  <div class="cr-status"><i></i> فعال | ONLINE</div>
+ </section>
+
+ <section class="cr-map-card">
+  <div class="cr-section-title"><span>نقشه راهبردی جهان</span><small>WORLD STRATEGIC MAP</small></div>
+  <div class="cr-map-wrap">
+   <img src="assets/world-command-map.jpg" alt="نقشه جهان | World Map">
+   <div class="cr-map-label">WORLD WAR • GLOBAL THEATER</div>
+  </div>
+  <div class="cr-map-legend"><span>● وضعیت کشورها</span><span>● مرزهای جهانی</span><span>● نقشه راهبردی</span></div>
+ </section>
+
+ <div class="cr-columns">
+  <section class="cr-info">
+   <div class="cr-section-title"><span>گزارش‌های جهانی</span><small>WORLD REPORTS</small></div>
+   <div class="cr-news">
+    <b>📡 مرکز اخبار جهان</b>
+    <p>گزارش رویدادها و تحولات کشورها در این بخش نمایش داده خواهد شد.</p>
+    <small>WORLD EVENTS WILL APPEAR HERE</small>
+   </div>
+   <div class="cr-resource">
+    <b>📊 وضعیت فرماندهی</b>
+    <div><span>اقتصاد | ECONOMY</span><strong>---</strong></div>
+    <div><span>قدرت نظامی | MILITARY</span><strong>---</strong></div>
+    <div><span>اعتبار | INFLUENCE</span><strong>---</strong></div>
+   </div>
+  </section>
+
+  <section class="cr-actions">
+   <div class="cr-section-title"><span>فرمان‌های نظامی</span><small>MILITARY COMMANDS</small></div>
+   <button data-action="عملیات | OPERATIONS">🎯<span>عملیات</span><small>OPERATIONS</small></button>
+   <button data-action="حمله | ATTACK">⚔️<span>حمله</span><small>ATTACK</small></button>
+   <button data-action="نیروهای نظامی | TROOPS">🪖<span>نیروها</span><small>TROOPS</small></button>
+   <button data-action="پیام‌ها | MESSAGES">✉️<span>پیام‌ها</span><small>MESSAGES</small></button>
+   <button data-action="اطلاعات کشور | COUNTRY INTEL">🏛️<span>اطلاعات کشور</span><small>COUNTRY INTEL</small></button>
+   <button data-action="دارایی‌ها | ASSETS">💰<span>دارایی‌ها</span><small>ASSETS</small></button>
+  </section>
+ </div>
+
+ <footer class="cr-footer">
+  <div><b>♛</b><span id="footerCommander">فرمانده</span><small>COMMANDER PROFILE</small></div>
+  <button data-action="مدیریت کشور | COUNTRY MANAGEMENT">مدیریت کشور<br><small>COUNTRY MANAGEMENT</small></button>
+  <button data-action="تنظیمات | SETTINGS">⚙️<br><small>تنظیمات</small></button>
+ </footer>
+</section>
+
+
+<section id="worldPage" aria-label="صفحه سوم بازی World War">
+ <header class="wp-header">
+  <div class="wp-title">
+   <b>WORLD WAR</b>
+   <small>مرکز عملیات جهانی | GLOBAL OPERATIONS CENTER</small>
+  </div>
+  <button type="button" class="page-close" id="closeWorldPage" aria-label="بازگشت به اتاق فرماندهی">×</button>
+ </header>
+
+ <section class="wp-intro">
+  <b>مرکز فرماندهی عملیات جهان</b>
+  <small>GLOBAL STRATEGIC HEADQUARTERS</small>
+  <p>از این بخش می‌توانی عملیات، رزمایش، مذاکرات و فعالیت‌های بین‌المللی را مدیریت کنی.</p>
+ </section>
+
+ <section class="wp-statement-feature" id="wpStatementFeature">
+  <img
+   class="wp-statement-soldier"
+   src="assets/soldier-pointing.png"
+   alt="سرباز اشاره‌کننده به بیانیه | Soldier pointing to statement"
+  >
+  <div class="wp-statement-card">
+   <div class="wp-statement-top">
+    <span>📜</span>
+    <small>OFFICIAL COMMUNIQUÉ</small>
+   </div>
+   <b>مرکز صدور بیانیه‌ها</b>
+   <strong>OFFICIAL STATEMENTS</strong>
+   <p>
+    موضع رسمی کشور خود را اعلام کن و پیام خود را به جهان ارسال کن.
+   </p>
+   <button type="button"
+    data-world-action="صدور بیانیه رسمی | OFFICIAL STATEMENT">
+    ورود به بخش بیانیه‌ها
+    <small>OPEN STATEMENTS</small>
+   </button>
+  </div>
+ </section>
+
+
+ <section class="wp-section">
+  <div class="wp-heading">
+   <span>فرمان‌های جهانی</span>
+   <small>GLOBAL COMMANDS</small>
+  </div>
+  <div class="wp-grid">
+   <button data-world-action="سفرهای دیپلماتیک | DIPLOMATIC TRAVEL">
+    <span>✈️</span><b>سفرهای دیپلماتیک</b><small>DIPLOMATIC TRAVEL</small>
+   </button>
+   <button data-world-action="رزمایش نظامی | MILITARY EXERCISE">
+    <span>🎖️</span><b>رزمایش نظامی</b><small>MILITARY EXERCISE</small>
+   </button>
+   <button data-world-action="مانور نظامی | MILITARY MANEUVERS">
+    <span>⚔️</span><b>مانور نظامی</b><small>MILITARY MANEUVERS</small>
+   </button>
+   <button data-world-action="سازمان ملل | UNITED NATIONS">
+    <span>🌐</span><b>سازمان ملل</b><small>UNITED NATIONS</small>
+   </button>
+   <button data-world-action="مذاکرات بین‌المللی | NEGOTIATIONS">
+    <span>🤝</span><b>مذاکرات بین‌المللی</b><small>INTERNATIONAL TALKS</small>
+   </button>
+   <button data-world-action="جلسات اضطراری | EMERGENCY MEETINGS">
+    <span>📋</span><b>جلسات اضطراری</b><small>EMERGENCY MEETINGS</small>
+   </button>
+   <button data-world-action="کمک‌های بین‌المللی | FOREIGN AID">
+    <span>🛡️</span><b>کمک‌های بین‌المللی</b><small>INTERNATIONAL AID</small>
+   </button>
+   <button data-world-action="پیمان‌های جهانی | WORLD TREATIES">
+    <span>📜</span><b>پیمان‌های جهانی</b><small>WORLD TREATIES</small>
+   </button>
+  </div>
+ </section>
+
+ <section class="wp-section">
+  <div class="wp-heading">
+   <span>نقشه و وضعیت کشورهای جهان</span>
+   <small>WORLD MAP & COUNTRIES</small>
+  </div>
+  <div class="wp-map">
+   <img src="assets/world-command-map.jpg" alt="نقشه جهان World Map">
+  </div>
+  <div class="wp-country-info">
+   <b>🌍 کشورهای جهان | WORLD COUNTRIES</b>
+   <p>در این قسمت وضعیت کشورها و فرماندهان آن‌ها نمایش داده خواهد شد.</p>
+   <div class="wp-status"><i></i> وضعیت اتصال بازیکنان در نسخه آنلاین نمایش داده می‌شود.</div>
+  </div>
+ </section>
+
+ <section class="wp-section wp-chat-section">
+  <div class="wp-heading">
+   <span>گفت‌وگوی جهانی بازیکنان</span>
+   <small>WORLD PLAYER CHAT</small>
+  </div>
+  <div id="worldChatMessages" class="wp-chat-messages">
+   <div class="wp-system-message">به مرکز گفت‌وگوی جهانی خوش آمدید.</div>
+  </div>
+  <div class="wp-chat-compose">
+   <input id="worldChatInput" type="text" maxlength="300" placeholder="پیام خود را بنویسید... | Write a message">
+   <button id="worldChatSend" type="button">ارسال</button>
+  </div>
+  <small class="wp-chat-note">گفت‌وگو فعلاً در همین مرورگر نمایشی است؛ برای چت واقعی بین بازیکنان باید اتصال آنلاین راه‌اندازی شود.</small>
+ </section>
+
+ <footer class="wp-footer">
+  <span>WORLD WAR</span>
+  <small>GLOBAL STRATEGY • COMMAND YOUR NATION</small>
+ </footer>
+</section>
+
+<div id="toast" role="status" aria-live="polite">در حال ساخت است | UNDER CONSTRUCTION</div>
+</main>
+<script>
+(()=>{
+const countries=[
+['🇮🇷','ایران','IRAN'],['🇺🇸','آمریکا','USA'],['🇷🇺','روسیه','RUSSIA'],['🇨🇳','چین','CHINA'],['🇬🇧','انگلیس','UNITED KINGDOM'],['🇹🇷','ترکیه','TURKEY'],['🇵🇰','پاکستان','PAKISTAN'],['🇮🇳','هند','INDIA'],['🇯🇵','ژاپن','JAPAN'],['🇰🇷','کره جنوبی','SOUTH KOREA'],['🇰🇵','کره شمالی','NORTH KOREA'],['🇮🇹','ایتالیا','ITALY'],['🇨🇦','کانادا','CANADA'],['🇧🇷','برزیل','BRAZIL'],['🇩🇿','الجزایر','ALGERIA'],['🇳🇱','هلند','NETHERLANDS'],['🇫🇷','فرانسه','FRANCE'],['🇩🇪','آلمان','GERMANY'],['🇪🇸','اسپانیا','SPAIN'],['🇵🇹','پرتغال','PORTUGAL'],['🇺🇦','اوکراین','UKRAINE'],['🇵🇱','لهستان','POLAND'],['🇸🇪','سوئد','SWEDEN'],['🇳🇴','نروژ','NORWAY'],['🇫🇮','فنلاند','FINLAND'],['🇩🇰','دانمارک','DENMARK'],['🇬🇷','یونان','GREECE'],['🇷🇴','رومانی','ROMANIA'],['🇧🇬','بلغارستان','BULGARIA'],['🇨🇿','چک','CZECHIA'],['🇸🇰','اسلواکی','SLOVAKIA'],['🇭🇺','مجارستان','HUNGARY'],['🇦🇹','اتریش','AUSTRIA'],['🇨🇭','سوئیس','SWITZERLAND'],['🇧🇪','بلژیک','BELGIUM'],['🇦🇺','استرالیا','AUSTRALIA'],['🇳🇿','نیوزیلند','NEW ZEALAND'],['🇸🇦','عربستان','SAUDI ARABIA'],['🇮🇶','عراق','IRAQ'],['🇸🇾','سوریه','SYRIA'],['🇱🇧','لبنان','LEBANON'],['🇯🇴','اردن','JORDAN'],['🇮🇱','اسرائیل','ISRAEL'],['🇪🇬','مصر','EGYPT'],['🇲🇦','مراکش','MOROCCO'],['🇹🇳','تونس','TUNISIA'],['🇱🇾','لیبی','LIBYA'],['🇿🇦','آفریقای جنوبی','SOUTH AFRICA'],['🇳🇬','نیجریه','NIGERIA'],['🇪🇹','اتیوپی','ETHIOPIA'],['🇰🇪','کنیا','KENYA'],['🇲🇽','مکزیک','MEXICO'],['🇦🇷','آرژانتین','ARGENTINA'],['🇨🇱','شیلی','CHILE'],['🇨🇴','کلمبیا','COLOMBIA'],['🇵🇪','پرو','PERU'],['🇻🇪','ونزوئلا','VENEZUELA'],['🇮🇩','اندونزی','INDONESIA'],['🇲🇾','مالزی','MALAYSIA'],['🇹🇭','تایلند','THAILAND'],['🇻🇳','ویتنام','VIETNAM'],['🇵🇭','فیلیپین','PHILIPPINES'],['🇸🇬','سنگاپور','SINGAPORE'],['🇦🇫','افغانستان','AFGHANISTAN'],['🇧🇩','بنگلادش','BANGLADESH'],['🇶🇦','قطر','QATAR'],['🇦🇪','امارات','UAE'],['🇾🇪','یمن','YEMEN'],['🇴🇲','عمان','OMAN'],['🇨🇺','کوبا','CUBA']
+];
+const $=id=>document.getElementById(id),rail=$('countryRail'),panel=$('countryPanel'),modal=$('modal'),success=$('successOverlay'),toast=$('toast');let selected=null,hideTimer;
+function showToast(msg='در حال ساخت است | UNDER CONSTRUCTION'){toast.textContent=msg;toast.classList.add('show');clearTimeout(hideTimer);hideTimer=setTimeout(()=>toast.classList.remove('show'),1800)}
+countries.forEach((c,i)=>{const b=document.createElement('button');b.className='countryCard';b.type='button';b.innerHTML=`<span class="flag">${c[0]}</span><span class="fa">${c[1]}</span><span class="en">${c[2]}</span>`;b.addEventListener('click',()=>chooseCountry(i));rail.appendChild(b)});
+function chooseCountry(i){selected=countries[i];$('chosenFlag').textContent=selected[0];$('chosenFa').textContent=selected[1];$('chosenEn').textContent=selected[2];$('commanderName').value='';$('enterBtn').disabled=true;panel.classList.remove('show');modal.classList.add('show');setTimeout(()=>$('commanderName').focus(),100)}
+$('country').addEventListener('click',()=>{
+ const raw=localStorage.getItem('ww_commander_profile');
+ if(raw){
+  try{
+   const profile=JSON.parse(raw);
+   if(profile && profile.name && profile.country){
+    openCommandRoom(profile);
+    return;
+   }
+  }catch(e){
+   localStorage.removeItem('ww_commander_profile');
+   localStorage.removeItem('ww_commander_name');
+  }
+ }
+ panel.classList.toggle('show');
+});
+['settings','trophy','commander','management','creator','rules','date'].forEach(id=>$(id).addEventListener('click',()=>showToast()));
+$('commanderName').addEventListener('input',e=>{$('enterBtn').disabled=e.target.value.trim().length<2});
+$('enterBtn').addEventListener('click',()=>{const name=$('commanderName').value.trim();if(!selected||name.length<2)return;const data={country:selected[2],countryFa:selected[1],flag:selected[0],name,createdAt:new Date().toISOString()};localStorage.setItem('ww_commander_name',name);localStorage.setItem('ww_commander_profile',JSON.stringify(data));modal.classList.remove('show');$('successDetails').textContent=`${name} — ${selected[1]} | ${selected[2]}`;success.classList.add('show')});
+function openCommandRoom(profile){
+ if(!profile || !profile.name || !profile.country)return;
+ panel.classList.remove('show');
+ modal.classList.remove('show');
+ success.classList.remove('show');
+ $('roomCommander').textContent=profile.name;
+ $('roomCountry').textContent=(profile.flag||'')+' '+(profile.countryFa||profile.country)+' | '+profile.country;
+ $('footerCommander').textContent=profile.name;
+ const room=$('commandRoom');
+ room.classList.add('show');
+ room.scrollTop=0;
+ requestAnimationFrame(()=>{
+  room.scrollTop=0;
+  window.scrollTo(0,0);
+ });
+}
+$('continueBtn').addEventListener('click',()=>{
+ success.classList.remove('show');
+ const profile=JSON.parse(localStorage.getItem('ww_commander_profile')||'null');
+ if(profile) openCommandRoom(profile);
+});
+// Keep registration modal locked on reload until a valid commander name is submitted.
+const saved=localStorage.getItem('ww_commander_profile');if(saved){try{const p=JSON.parse(saved);if(!p || !p.name || !p.country)throw new Error('Invalid commander profile')}catch(e){localStorage.removeItem('ww_commander_profile');localStorage.removeItem('ww_commander_name')}}
+// No close or escape control is provided while the commander name is required.
+document.querySelectorAll('#commandRoom [data-action]').forEach(btn=>{
+ btn.addEventListener('click',()=>showToast(btn.dataset.action+' — در مرحله بعد فعال می‌شود'));
+});
+
+// PAGE NAVIGATION
+const worldPage = $('worldPage');
+$('openWorldPage').addEventListener('click',()=>{
+ $('commandRoom').classList.remove('show');
+ worldPage.classList.add('show');
+ worldPage.scrollTop=0;
+});
+$('closeWorldPage').addEventListener('click',()=>{
+ worldPage.classList.remove('show');
+ $('commandRoom').classList.add('show');
+ $('commandRoom').scrollTop=0;
+});
+$('closeCommandRoom').addEventListener('click',()=>{
+ $('commandRoom').classList.remove('show');
+ worldPage.classList.remove('show');
+ panel.classList.remove('show');
+ window.scrollTo(0,0);
+});
+$('closeCountryPanel').addEventListener('click',()=>{
+ panel.classList.remove('show');
+});
+
+
+// STATEMENTS INBOX + LOCAL ALLIANCE SYSTEM
+(()=>{
+ const $ = id => document.getElementById(id);
+ const getProfile = ()=>{
+  try{return JSON.parse(localStorage.getItem('ww_commander_profile')||'null')}catch(e){return null}
+ };
+ const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const profile = getProfile();
+
+ // ---------- STATEMENTS ----------
+ const statementModal = document.createElement('div');
+ statementModal.id = 'statementComposer';
+ statementModal.innerHTML = `
+  <div class="sc-box" role="dialog" aria-modal="true">
+   <h3>صدور بیانیه رسمی کشور</h3>
+   <div class="sc-en">OFFICIAL NATIONAL STATEMENT</div>
+   <textarea id="statementText" maxlength="2000" placeholder="متن بیانیه کشور خود را اینجا بنویسید..."></textarea>
+   <div class="sc-actions">
+    <button type="button" id="statementPublish">ارسال بیانیه | PUBLISH</button>
+    <button type="button" class="sc-cancel" id="statementCancel">انصراف | CANCEL</button>
+   </div>
+  </div>`;
+ document.body.appendChild(statementModal);
+
+ const inbox = document.createElement('div');
+ inbox.id = 'statementInbox';
+ inbox.innerHTML = `
+  <section class="si-panel" role="dialog" aria-modal="true">
+   <header class="si-head">
+    <div><b>بیانیه‌های کشورها</b><small>WORLD STATEMENTS</small></div>
+    <button type="button" id="siClose">✕</button>
+   </header>
+   <div class="si-toolbar">
+    <span>آخرین بیانیه‌ها در ابتدا نمایش داده می‌شوند</span>
+    <button type="button" id="siNew">✍️ بیانیه جدید</button>
+   </div>
+   <div id="siList" class="si-list"></div>
+  </section>`;
+ document.body.appendChild(inbox);
+
+ function getStatements(){
+  try{
+   const data=JSON.parse(localStorage.getItem('ww_local_statements')||'[]');
+   return Array.isArray(data)?data:[];
+  }catch(e){return []}
+ }
+ function renderStatements(){
+  const list=$('siList');
+  if(!list)return;
+  list.replaceChildren();
+  const items=getStatements().slice().reverse();
+  if(!items.length){
+   const empty=document.createElement('div');
+   empty.className='si-empty';
+   empty.textContent='هنوز بیانیه‌ای منتشر نشده است | NO STATEMENTS YET';
+   list.appendChild(empty);
+   return;
+  }
+  items.forEach(item=>{
+   const article=document.createElement('article');
+   article.className='wp-published-statement';
+   const country=document.createElement('div');
+   country.className='si-country';
+   country.textContent=(item.flag||'🌐')+' '+(item.countryFa||item.country||'کشور')+' | '+(item.country||'');
+   const commander=document.createElement('div');
+   commander.className='si-commander';
+   commander.textContent='فرمانده: '+(item.commander||'نامشخص');
+   const body=document.createElement('p');
+   body.textContent=item.text||'';
+   const time=document.createElement('small');
+   time.textContent=item.time||'';
+   article.append(country,commander,body,time);
+   list.appendChild(article);
+  });
+ }
+ function openInbox(){
+  renderStatements();
+  inbox.classList.add('show');
+ }
+ function closeInbox(){inbox.classList.remove('show')}
+ function openComposer(){
+  if(!getProfile()){alert('ابتدا باید فرمانده کشور شوید.');return}
+  $('statementText').value='';
+  statementModal.classList.add('show');
+  setTimeout(()=>$('statementText').focus(),100);
+ }
+ function closeComposer(){statementModal.classList.remove('show')}
+
+ $('siClose').addEventListener('click',closeInbox);
+ $('siNew').addEventListener('click',openComposer);
+ inbox.addEventListener('click',e=>{if(e.target===inbox)closeInbox()});
+ $('statementCancel').addEventListener('click',closeComposer);
+ statementModal.addEventListener('click',e=>{if(e.target===statementModal)closeComposer()});
+
+ $('statementPublish').addEventListener('click',()=>{
+  const value=$('statementText').value.trim();
+  if(value.length<5){alert('لطفاً متن بیانیه را کامل‌تر بنویسید.');return}
+  const current=getProfile();
+  if(!current){alert('اطلاعات فرمانده پیدا نشد.');return}
+  const items=getStatements();
+  items.push({
+   text:value,
+   country:current.country||'',
+   countryFa:current.countryFa||current.country||'',
+   flag:current.flag||'🌐',
+   commander:current.name||'',
+   time:new Date().toLocaleString('fa-IR')
+  });
+  try{localStorage.setItem('ww_local_statements',JSON.stringify(items.slice(-100)))}
+  catch(e){alert('فضای ذخیره‌سازی مرورگر کافی نیست.');return}
+  closeComposer();
+  renderStatements();
+  openInbox();
+ });
+
+ // The statement card button still opens the composer.
+ document.querySelectorAll('#worldPage [data-world-action]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   if((btn.dataset.worldAction||'').includes('صدور بیانیه رسمی'))openComposer();
+   else if(typeof showToast==='function')showToast(btn.dataset.worldAction+' — در مرحله بعد فعال می‌شود');
+  });
+ });
+
+ // ---------- ALLIANCES ----------
+ const allianceModal=document.createElement('div');
+ allianceModal.id='alliancePanel';
+ allianceModal.innerHTML=`
+  <section class="al-panel" role="dialog" aria-modal="true">
+   <header class="al-head">
+    <div><b>اتحادهای جهانی</b><small>WORLD ALLIANCES</small></div>
+    <button type="button" id="alClose">✕</button>
+   </header>
+   <div class="al-create">
+    <h3>تأسیس اتحاد جدید | CREATE ALLIANCE</h3>
+    <input id="alName" maxlength="45" placeholder="نام اتحاد | Alliance name">
+    <textarea id="alDesc" maxlength="300" placeholder="توضیحات و اهداف اتحاد | Description"></textarea>
+    <button type="button" id="alCreate">ایجاد اتحاد | CREATE</button>
+    <div id="alCreateStatus"></div>
+   </div>
+   <div class="al-section">
+    <h3>اتحادهای موجود | EXISTING ALLIANCES</h3>
+    <div id="alList"></div>
+   </div>
+   <div class="al-section">
+    <h3>درخواست‌های عضویت من | MY REQUESTS</h3>
+    <div id="alMyRequests"></div>
+   </div>
+  </section>`;
+ document.body.appendChild(allianceModal);
+
+ function getAlliances(){
+  try{
+   const data=JSON.parse(localStorage.getItem('ww_local_alliances')||'[]');
+   if(!Array.isArray(data))return [];
+   return data.map(a=>({...a,members:Array.isArray(a.members)?a.members:[],requests:Array.isArray(a.requests)?a.requests:[]}));
+  }catch(e){return []}
+ }
+ function saveAlliances(data){
+  localStorage.setItem('ww_local_alliances',JSON.stringify(data));
+ }
+ function myCountry(){
+  const p=getProfile();
+  return p&&p.country?p.country:null;
+ }
+ function myAlliance(data){
+  const c=myCountry();
+  return c?data.find(a=>a.members.includes(c)):null;
+ }
+ function renderAlliances(){
+  const list=$('alList'), mine=$('alMyRequests'), status=$('alCreateStatus');
+  if(!list||!mine)return;
+  const data=getAlliances(), country=myCountry();
+  list.replaceChildren();
+  mine.replaceChildren();
+
+  if(!country){
+   status.textContent='برای استفاده از اتحادها ابتدا کشور خود را انتخاب کنید.';
+   return;
+  }
+  status.textContent=myAlliance(data)
+   ?'کشور شما هم‌اکنون عضو یک اتحاد است و نمی‌تواند اتحاد دیگری ایجاد کند.'
+   :'کشور شما هنوز عضو هیچ اتحادی نیست.';
+
+  if(!data.length){
+   const empty=document.createElement('p');
+   empty.className='al-empty';
+   empty.textContent='هنوز اتحادی تشکیل نشده است.';
+   list.appendChild(empty);
+  }
+
+  data.forEach(a=>{
+   const card=document.createElement('article');
+   card.className='al-card';
+   const leader=a.leader||'';
+   const isLeader=leader===country;
+   const isMember=a.members.includes(country);
+   const requested=a.requests.includes(country);
+   let action='';
+   if(isLeader){
+    action='<span class="al-tag">رهبر اتحاد | LEADER</span>';
+   }else if(isMember){
+    action='<span class="al-tag">عضو اتحاد | MEMBER</span>';
+   }else if(myAlliance(data)){
+    action='<span class="al-muted">کشور شما عضو اتحاد دیگری است.</span>';
+   }else if(requested){
+    action='<span class="al-muted">درخواست شما ارسال شده است.</span>';
+   }else{
+    action=`<button type="button" data-al-action="join" data-al-id="${esc(a.id)}">درخواست عضویت | REQUEST TO JOIN</button>`;
+   }
+
+   const requests=isLeader&&a.requests.length
+    ?`<div class="al-requests"><b>درخواست‌های عضویت</b>${a.requests.map(c=>`
+      <div class="al-request">
+       <span>${esc(c)}</span>
+       <button data-al-action="approve" data-al-id="${esc(a.id)}" data-al-country="${esc(c)}">تأیید</button>
+       <button class="al-reject" data-al-action="reject" data-al-id="${esc(a.id)}" data-al-country="${esc(c)}">رد</button>
+      </div>`).join('')}</div>`:'';
+
+   card.innerHTML=`
+    <h4>${esc(a.name||'اتحاد بدون نام')}</h4>
+    <p>${esc(a.description||'بدون توضیحات')}</p>
+    <div class="al-meta">رهبر: ${esc(leader)} | اعضا: ${a.members.length}</div>
+    <div class="al-actions">${action}</div>${requests}`;
+   list.appendChild(card);
+  });
+
+  const mineAlliance=myAlliance(data);
+  const pending=data.filter(a=>a.requests.includes(country));
+  if(mineAlliance){
+   const p=document.createElement('p');
+   p.className='al-empty';
+   p.textContent='کشور شما عضو اتحاد «'+mineAlliance.name+'» است.';
+   mine.appendChild(p);
+  }else if(pending.length){
+   pending.forEach(a=>{
+    const p=document.createElement('p');
+    p.className='al-empty';
+    p.textContent='درخواست عضویت در «'+a.name+'» در انتظار بررسی است.';
+    mine.appendChild(p);
+   });
+  }else{
+   const p=document.createElement('p');
+   p.className='al-empty';
+   p.textContent='درخواست در حال انتظاری ندارید.';
+   mine.appendChild(p);
+  }
+ }
+
+ function openAlliancePanel(){
+  renderAlliances();
+  allianceModal.classList.add('show');
+ }
+ function closeAlliancePanel(){allianceModal.classList.remove('show')}
+ $('alClose').addEventListener('click',closeAlliancePanel);
+ allianceModal.addEventListener('click',e=>{if(e.target===allianceModal)closeAlliancePanel()});
+
+ $('alCreate').addEventListener('click',()=>{
+  const country=myCountry(),p=getProfile();
+  if(!country){alert('ابتدا کشور خود را انتخاب کنید.');return}
+  const name=$('alName').value.trim(),desc=$('alDesc').value.trim();
+  if(name.length<3){alert('نام اتحاد باید حداقل ۳ حرف باشد.');return}
+  const data=getAlliances();
+  if(myAlliance(data)){alert('هر کشور فقط می‌تواند عضو یک اتحاد باشد.');return}
+  if(data.some(a=>String(a.name).toLowerCase()===name.toLowerCase())){
+   alert('اتحادی با این نام از قبل وجود دارد.');return;
+  }
+  data.push({
+   id:'alliance_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+   name,description:desc,leader:country,
+   leaderName:p.name||'',members:[country],requests:[]
+  });
+  try{saveAlliances(data)}catch(e){alert('ذخیره اتحاد انجام نشد.');return}
+  $('alName').value='';$('alDesc').value='';
+  renderAlliances();
+ });
+
+ allianceModal.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-al-action]');
+  if(!btn)return;
+  const action=btn.dataset.alAction,id=btn.dataset.alId,country=myCountry();
+  if(!country)return;
+  const data=getAlliances(),a=data.find(x=>x.id===id);
+  if(!a)return;
+
+  if(action==='join'){
+   if(a.members.includes(country)||myAlliance(data)){
+    alert('هر کشور فقط می‌تواند عضو یک اتحاد باشد.');return;
+   }
+   if(!a.requests.includes(country))a.requests.push(country);
+  }else if(action==='approve'||action==='reject'){
+   if(a.leader!==country){alert('فقط رهبر اتحاد می‌تواند درخواست‌ها را بررسی کند.');return}
+   const target=btn.dataset.alCountry;
+   a.requests=a.requests.filter(c=>c!==target);
+   if(action==='approve'){
+    const already=data.some(x=>x.members.includes(target));
+    if(!already)a.members.push(target);
+    else alert('این کشور قبلاً عضو اتحاد دیگری شده است.');
+   }
+  }
+  try{saveAlliances(data)}catch(err){alert('ذخیره تغییرات انجام نشد.');return}
+  renderAlliances();
+ });
+
+ // Intercept only the two top navigation buttons; other game buttons remain unchanged.
+ document.addEventListener('click',e=>{
+  const btn=e.target.closest('#commandRoom [data-action]');
+  if(!btn)return;
+  const action=btn.dataset.action||'';
+  if(action.includes('STATEMENTS')||action.includes('بیانیه‌ها')){
+   e.preventDefault();e.stopImmediatePropagation();openInbox();
+  }else if(action.includes('ALLIANCES')||action.includes('اتحادها')){
+   e.preventDefault();e.stopImmediatePropagation();openAlliancePanel();
+  }
+ },true);
+
+})();
+
+function sendWorldChat(){
+ const input=$('worldChatInput');
+ const value=input.value.trim();
+ if(!value)return;
+ const msg=document.createElement('div');
+ msg.className='wp-chat-message';
+ msg.textContent=value;
+ $('worldChatMessages').appendChild(msg);
+ $('worldChatMessages').scrollTop=$('worldChatMessages').scrollHeight;
+ input.value='';
+}
+$('worldChatSend').addEventListener('click',sendWorldChat);
+$('worldChatInput').addEventListener('keydown',e=>{
+ if(e.key==='Enter')sendWorldChat();
+});
+
+document.addEventListener('keydown',e=>{if(modal.classList.contains('show')&&e.key==='Escape'){e.preventDefault();e.stopPropagation()}});
+})();
+</script>
+</body>
+</html>

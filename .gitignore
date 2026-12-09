@@ -1,0 +1,9 @@
+.venv/
+backup/
+backup_*/
+data/
+__pycache__/
+*.pyc
+repair_source.txt
+update_page3.py
+upgrade_command_room.py
